@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>丢 1.0 模组</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;font-family:system-ui, -apple-system, "Segoe UI", "Microsoft YaHei", sans-serif;}
+body{background:#111827;color:#e5e7eb;line-height:1.6;padding:16px;max-width:1100px;margin:0 auto;}
+header{position:relative;text-align:center;padding:24px 0;border-bottom:1px solid #374151;margin-bottom:24px;}
+h1{color:#fbbf24;margin-bottom:8px;font-size:24px;padding:0 90px;}
+.desc{color:#9ca3af;font-size:14px;}
+.lang-btn{position:absolute;top:20px;right:0;background:#273043;color:#fcd34d;border:1px solid #4b5563;
+  border-radius:6px;padding:6px 14px;cursor:pointer;font-size:14px;font-weight:bold;}
+.lang-btn:hover{background:#374151;}
+section{margin-bottom:32px;}
+h2{color:#f59e0b;margin-bottom:14px;border-left:4px solid #f59e0b;padding-left:10px;font-size:20px;}
+.update-item{background:#1f2937;padding:14px;border-radius:8px;margin-bottom:10px;}
+.update-date{color:#a78bfa;font-weight:bold;}
+
+/* 第一层：基础城/中城/边城 */
+.big-card{background:#273043;padding:18px;border-radius:10px;margin-bottom:16px;cursor:pointer;}
+.big-card h3{color:#fcd34d;font-size:22px;}
+.big-content{display:none;margin-top:14px;border-top:1px solid #374151;padding-top:14px;}
+.big-open .big-content{display:block;}
+
+/* 第二层：种族 */
+.race-item{background:#1f2937;padding:12px;border-radius:8px;margin-bottom:10px;cursor:pointer;}
+.race-item h4{color:#f9a826;margin-bottom:4px;}
+.race-content{display:none;margin-top:10px;border-top:1px solid #333;padding-top:10px;}
+.race-open .race-content{display:block;}
+
+/* 第三层：盒子 / 巢穴 二选一 */
+.type-tabs{display:flex;gap:8px;margin-bottom:12px;}
+.type-tab{background:#111827;color:#9ca3af;border:1px solid #374151;border-radius:6px;
+  padding:7px 20px;cursor:pointer;font-size:14px;}
+.type-tab:hover{border-color:#f59e0b;color:#fcd34d;}
+.type-tab.active{background:#f59e0b;color:#111827;border-color:#f59e0b;font-weight:bold;}
+.type-panel{display:none;}
+.type-panel.active{display:block;}
+
+/* 表格样式 */
+.info-table{width:100%;border-collapse:collapse;margin-top:4px;}
+.info-table th,.info-table td{border:1px solid #374151;padding:10px;text-align:center;}
+.info-table th{background:#273043;color:#fcd34d;}
+.info-table td.name{color:#f9a826;font-weight:bold;}
+.info-table td.note{text-align:left;color:#cbd5e1;font-size:14px;}
+.preview-img{width:64px;height:64px;border-radius:4px;display:block;margin:0 auto;
+  background-size:cover;background-position:center;background-color:#111827;}
+
+/* 兵种图片：想换图或加新图，就在这里加一行，类名要和 DATA 里的 img 字段对得上 */
+.img-castle-box{background-image:url("images/castle-box.png");}
+.img-griffin-nest{background-image:url("images/griffin-nest.png");}
+.img-crypt-box{background-image:url("images/crypt-box.png");}
+.img-tomb-nest{background-image:url("images/tomb-nest.png");}
+.img-stronghold-box{background-image:url("images/stronghold-box.png");}
+.img-orc-nest{background-image:url("images/orc-nest.png");}
+.empty{color:#6b7280;font-size:14px;padding:12px 0;}
+
+a{color:#38bdf8;text-decoration:none;}
+a:hover{text-decoration:underline;}
+.download-btn{
+  display:inline-block;
+  margin-top:10px;
+  background:#f59e0b;
+  color:#111827;
+  padding:9px 16px;
+  border-radius:6px;
+  font-weight:bold;
+}
+.note{color:#9ca3af;margin-top:8px;font-size:0.9em;}
+
+@media (max-width:600px){
+  h1{padding:0;font-size:20px;}
+  .lang-btn{position:static;margin-top:12px;}
+  .info-table th,.info-table td{padding:6px;font-size:13px;}
+  .preview-img{width:50px;height:50px;}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <h1 id="tTitle">丢 1.0 模组</h1>
+  <div class="desc" id="tDesc">模组下载 | 更新日志 | 种族与巢穴</div>
+  <button class="lang-btn" id="langBtn" onclick="toggleLang()" type="button">EN</button>
+</header>
+
+<section>
+  <h2 id="tSecDownload">📥 模组下载</h2>
+  <div class="update-item">
+    <h3 id="tVer">当前版本：v1.0</h3>
+    <p id="tVerNote">适配原版英雄无敌，解压后放进模组目录。</p>
+    <a class="download-btn" href="mod-v1.0.zip" id="tDlBtn">下载 v1.0</a>
+    <p class="note" id="tDlTip">发布新版本时，只改这里的文字和链接。</p>
+  </div>
+</section>
+
+<section>
+  <h2 id="tSecLog">📌 更新日志</h2>
+  <div class="update-item">
+    <div class="update-date">v1.0 - 2026-12-07</div>
+    <p id="tLog">初始版本，录入基础城、中城、边城各族盒子与巢穴数据。</p>
+  </div>
+</section>
+
+<section>
+  <h2 id="tSecData">📋 城镇资料（点城市 → 点种族 → 选盒子或巢穴）</h2>
+  <div id="towns"></div>
+</section>
+
+<script>
+/* ==========================================================
+   只在下面 DATA 里改内容，页面会自动生成，不用碰 HTML
+   一个兵种就是一行：{ n:['中文名','English'], img:'图片名', c:数量, d:['中文说明','English note'] }
+   img 填图片名（不带 .png），对应上方 <style> 里 .img-图片名 的那一行
+   想用新图：把图放进 images 文件夹，然后在 <style> 里加一行 .img-新名字{background-image:url("images/新名字.png");}
+   box     = 盒子里的兵种
+   dwelling= 巢穴里的兵种
+   ========================================================== */
+var DATA = [
+  { icon:'🏠', name:['基础城','Base Town'], races:[
+    { icon:'🏰', name:['城堡','Castle'],
+      box:[
+        { n:['枪兵','Pikeman'],    img:'castle-box', c:24, d:['基础近战单位，血量低但便宜','Basic melee unit, cheap but fragile'] },
+        { n:['弓箭手','Archer'],   img:'castle-box', c:16, d:['远程单位，可攻击两格内目标','Ranged unit, hits targets within two tiles'] },
+        { n:['狮鹫','Griffin'],    img:'castle-box', c:12, d:['飞行单位，每回合可无限反击','Flyer, unlimited retaliation each turn'] }
+      ],
+      dwelling:[
+        { n:['天使','Angel'],      img:'griffin-nest', c:2, d:['城堡终极兵种，可复活友军','Castle ultimate unit, can resurrect allies'] }
+      ]},
+    { icon:'💀', name:['墓园','Necropolis'],
+      box:[
+        { n:['骷髅兵','Skeleton'],  img:'crypt-box', c:32, d:['最基础的亡灵，数量优势明显','Cheapest undead, strong in numbers'] },
+        { n:['行尸','Walking Dead'],img:'crypt-box', c:20, d:['高血量肉盾，速度慢','High-HP tank, very slow'] },
+        { n:['幽灵','Wight'],       img:'crypt-box', c:16, d:['飞行单位，攻击可回血','Flyer, heals when attacking'] }
+      ],
+      dwelling:[
+        { n:['骨龙','Bone Dragon'], img:'tomb-nest', c:2, d:['亡灵终极兵种，高攻高血','Necropolis ultimate unit, high attack and HP'] }
+      ]},
+    { icon:'🪨', name:['据点','Stronghold'],
+      box:[
+        { n:['大耳怪','Goblin'],     img:'stronghold-box', c:30, d:['廉价近战，用来消耗','Cheap melee, made to be spent'] },
+        { n:['狼骑兵','Wolf Rider'], img:'stronghold-box', c:18, d:['机动性强，移动后可再攻击','Fast, can strike again after moving'] },
+        { n:['半兽人','Orc'],        img:'stronghold-box', c:15, d:['远程投掷单位，射程短','Ranged thrower, short range'] }
+      ],
+      dwelling:[
+        { n:['比蒙','Behemoth'],     img:'orc-nest', c:2, d:['据点终极兵种，攻击无视部分防御','Stronghold ultimate unit, ignores part of defense'] }
+      ]}
+  ]},
+
+  { icon:'🏛️', name:['中城','Mid Town'], races:[
+    { icon:'🏰', name:['城堡','Castle'],
+      box:[
+        { n:['剑士','Swordsman'],  img:'castle-box', c:18, d:['高防御近战，适合扛线','High-defense melee, holds the line'] },
+        { n:['僧侣','Monk'],       img:'castle-box', c:12, d:['远程单位，可治疗友军','Ranged unit that can heal allies'] },
+        { n:['骑兵','Cavalier'],   img:'castle-box', c:10, d:['冲锋距离越远伤害越高','Deals more damage the farther it charges'] }
+      ],
+      dwelling:[
+        { n:['大天使','Archangel'],img:'griffin-nest', c:1, d:['可复活阵亡友军，战略核心','Resurrects fallen allies, the strategic core'] }
+      ]},
+    { icon:'💀', name:['墓园','Necropolis'],
+      box:[
+        { n:['僵尸','Zombie'],     img:'crypt-box', c:20, d:['耐打的亡灵前排','Durable undead frontline'] },
+        { n:['吸血鬼','Vampire'],  img:'crypt-box', c:10, d:['攻击后回复自身生命','Heals itself after attacking'] },
+        { n:['尸巫','Lich'],       img:'crypt-box', c:8,  d:['远程单位，可造成范围伤害','Ranged unit with splash damage'] }
+      ],
+      dwelling:[
+        { n:['幽灵龙','Ghost Dragon'], img:'tomb-nest', c:1, d:['飞行，攻击附带衰老效果','Flyer, attack applies aging'] }
+      ]},
+    { icon:'🪨', name:['据点','Stronghold'],
+      box:[
+        { n:['食人魔','Ogre'],     img:'stronghold-box', c:12, d:['高血量近战，行动慢','High-HP melee, slow'] },
+        { n:['大雕','Roc'],        img:'stronghold-box', c:10, d:['飞行单位，可切入后排','Flyer, can dive into the backline'] },
+        { n:['独眼巨人','Cyclops'],img:'stronghold-box', c:8,  d:['远程投石，可攻城','Ranged boulder thrower, sieges walls'] }
+      ],
+      dwelling:[
+        { n:['远古比蒙','Ancient Behemoth'], img:'orc-nest', c:2, d:['据点终极兵种，无视防御比例更高','Stronghold ultimate unit, ignores even more defense'] }
+      ]}
+  ]},
+
+  { icon:'🛡️', name:['边城','Border Town'], races:[
+    { icon:'🏰', name:['城堡','Castle'],
+      box:[
+        { n:['长枪兵','Halberdier'],  img:'castle-box', c:20, d:['升级版枪兵，可攻击两格','Upgraded Pikeman, reaches two tiles'] },
+        { n:['神射手','Marksman'],    img:'castle-box', c:14, d:['远程两连射，输出稳定','Double-shot ranged unit, steady damage'] },
+        { n:['皇家狮鹫','Royal Griffin'], img:'castle-box', c:10, d:['飞行，可无限反击且反击更强','Flyer with stronger unlimited retaliation'] }
+      ],
+      dwelling:[
+        { n:['骑士','Champion'],      img:'griffin-nest', c:1, d:['冲锋加成极高，边城核心输出','Massive charge bonus, the border-town core'] }
+      ]},
+    { icon:'💀', name:['墓园','Necropolis'],
+      box:[
+        { n:['骷髅勇士','Skeleton Warrior'], img:'crypt-box', c:28, d:['强化骷髅，性价比最高','Upgraded Skeleton, best value'] },
+        { n:['阴魂','Wraith'],              img:'crypt-box', c:14, d:['飞行，可削弱敌方士气','Flyer, lowers enemy morale'] },
+        { n:['恐怖骑士','Dread Knight'],     img:'crypt-box', c:6,  d:['攻击附带诅咒，双击','Attack curses enemies, double strike'] }
+      ],
+      dwelling:[
+        { n:['尸巫王','Power Lich'],        img:'tomb-nest', c:1, d:['远程范围伤害，清兵效率高','Ranged splash damage, great at clearing stacks'] }
+      ]},
+    { icon:'🪨', name:['据点','Stronghold'],
+      box:[
+        { n:['大耳怪王','Hobgoblin'],   img:'stronghold-box', c:26, d:['强化大耳怪，速度提升','Upgraded Goblin with better speed'] },
+        { n:['狼骑首领','Wolf Raider'], img:'stronghold-box', c:12, d:['机动性最强的近战单位','The most mobile melee unit'] },
+        { n:['半兽人首领','Orc Chieftain'], img:'stronghold-box', c:10, d:['远程强化，射程增加','Upgraded ranged unit with longer range'] }
+      ],
+      dwelling:[
+        { n:['巨魔','Troll'],           img:'orc-nest', c:1, d:['每回合自动回血，续航强','Regenerates every turn, great sustain'] }
+      ]}
+  ]}
+];
+
+/* ===== 界面文字（左边中文，右边英文，顺序不能换） ===== */
+var TXT = {
+  title:      ['丢 1.0 模组', 'Diu 1.0 Mod'],
+  desc:       ['模组下载 | 更新日志 | 种族与巢穴', 'Mod Download | Changelog | Factions & Dwellings'],
+  secDownload:['📥 模组下载', '📥 Mod Download'],
+  ver:        ['当前版本：v1.0', 'Current version: v1.0'],
+  verNote:    ['适配原版英雄无敌，解压后放进模组目录。', 'Compatible with the original Heroes of Might and Magic. Unzip it into your mod folder.'],
+  dlBtn:      ['下载 v1.0', 'Download v1.0'],
+  dlTip:      ['发布新版本时，只改这里的文字和链接。', 'To release a new version, just change the text and link here.'],
+  secLog:     ['📌 更新日志', '📌 Changelog'],
+  log:        ['初始版本，录入基础城、中城、边城各族盒子与巢穴数据。', 'Initial release: box and dwelling data for every faction across Base, Mid and Border towns.'],
+  secData:    ['📋 城镇资料（点城市 → 点种族 → 选盒子或巢穴）', '📋 Town Data (click a town → a faction → Box or Dwelling)'],
+  tabBox:     ['盒子', 'Box'],
+  tabDwelling:['巢穴', 'Dwelling'],
+  thUnit:     ['兵种', 'Unit'],
+  thImg:      ['预览图', 'Preview'],
+  thCount:    ['数量', 'Count'],
+  thNote:     ['说明', 'Notes'],
+  empty:      ['暂时没有录入数据', 'No data yet']
+};
+
+var state = {
+  lang: 'zh',
+  openTowns: {},
+  openRaces: {},
+  types: {}
+};
+
+function pick(pair) { return pair[state.lang === 'zh' ? 0 : 1]; }
+
+function render() {
+  var i = state.lang === 'zh' ? 0 : 1;
+  document.documentElement.lang = state.lang === 'zh' ? 'zh-CN' : 'en';
+  document.title = TXT.title[i];
+
+  document.getElementById('tTitle').textContent = TXT.title[i];
+  document.getElementById('tDesc').textContent = TXT.desc[i];
+  document.getElementById('tSecDownload').textContent = TXT.secDownload[i];
+  document.getElementById('tVer').textContent = TXT.ver[i];
+  document.getElementById('tVerNote').textContent = TXT.verNote[i];
+  document.getElementById('tDlBtn').textContent = TXT.dlBtn[i];
+  document.getElementById('tDlTip').textContent = TXT.dlTip[i];
+  document.getElementById('tSecLog').textContent = TXT.secLog[i];
+  document.getElementById('tLog').textContent = TXT.log[i];
+  document.getElementById('tSecData').textContent = TXT.secData[i];
+  document.getElementById('langBtn').textContent = state.lang === 'zh' ? 'EN' : '中文';
+
+  document.getElementById('towns').innerHTML = buildTowns();
+}
+
+function buildTowns() {
+  var html = '';
+  for (var t = 0; t < DATA.length; t++) {
+    var town = DATA[t];
+    html += '<div class="big-card' + (state.openTowns[t] ? ' big-open' : '') + '" onclick="toggleBig(' + t + ')">';
+    html += '<h3>' + town.icon + ' ' + pick(town.name) + '</h3>';
+    html += '<div class="big-content">';
+
+    for (var r = 0; r < town.races.length; r++) {
+      var race = town.races[r];
+      var key = t + '-' + r;
+      var open = state.openRaces[key];
+      var cur = state.types[key] || 'box';
+
+      html += '<div class="race-item' + (open ? ' race-open' : '') + '" onclick="toggleRace(\'' + key + '\', event)">';
+      html += '<h4>' + race.icon + ' ' + pick(race.name) + '</h4>';
+      html += '<div class="race-content">';
+
+      html += '<div class="type-tabs">';
+      html += tabBtn(key, 'box', TXT.tabBox[0], TXT.tabBox[1], cur);
+      html += tabBtn(key, 'dwelling', TXT.tabDwelling[0], TXT.tabDwelling[1], cur);
+      html += '</div>';
+
+      html += '<div class="type-panel' + (cur === 'box' ? ' active' : '') + '">' + buildTable(race.box) + '</div>';
+      html += '<div class="type-panel' + (cur === 'dwelling' ? ' active' : '') + '">' + buildTable(race.dwelling) + '</div>';
+
+      html += '</div></div>';
+    }
+
+    html += '</div></div>';
+  }
+  return html;
+}
+
+function tabBtn(key, type, zh, en, cur) {
+  var i = state.lang === 'zh' ? 0 : 1;
+  var label = [zh, en][i];
+  return '<button type="button" class="type-tab' + (cur === type ? ' active' : '') +
+         '" onclick="switchType(\'' + key + '\', \'' + type + '\', event)">' + label + '</button>';
+}
+
+function buildTable(list) {
+  var i = state.lang === 'zh' ? 0 : 1;
+  var html = '<table class="info-table"><tr>';
+  html += '<th>' + TXT.thUnit[i] + '</th>';
+  html += '<th>' + TXT.thImg[i] + '</th>';
+  html += '<th>' + TXT.thCount[i] + '</th>';
+  html += '<th>' + TXT.thNote[i] + '</th>';
+  html += '</tr>';
+
+  if (!list || !list.length) {
+    html += '<tr><td colspan="4" class="empty">' + TXT.empty[i] + '</td></tr>';
+  } else {
+    for (var k = 0; k < list.length; k++) {
+      var u = list[k];
+      html += '<tr>';
+      html += '<td class="name">' + u.n[i] + '</td>';
+      html += '<td><div class="preview-img img-' + u.img + '" title="' + u.n[i] + '"></div></td>';
+      html += '<td>' + u.c + '</td>';
+      html += '<td class="note">' + u.d[i] + '</td>';
+      html += '</tr>';
+    }
+  }
+  html += '</table>';
+  return html;
+}
+
+function toggleBig(t) {
+  state.openTowns[t] = !state.openTowns[t];
+  render();
+}
+
+function toggleRace(key, e) {
+  e.stopPropagation();
+  state.openRaces[key] = !state.openRaces[key];
+  render();
+}
+
+function switchType(key, type, e) {
+  e.stopPropagation();
+  state.types[key] = type;
+  render();
+}
+
+function toggleLang() {
+  state.lang = state.lang === 'zh' ? 'en' : 'zh';
+  try { localStorage.setItem('modLang', state.lang); } catch (err) {}
+  render();
+}
+
+(function init() {
+  var saved = null;
+  try { saved = localStorage.getItem('modLang'); } catch (err) {}
+  if (saved === 'zh' || saved === 'en') {
+    state.lang = saved;
+  } else {
+    state.lang = ((navigator.language || 'en').toLowerCase().indexOf('zh') === 0) ? 'zh' : 'en';
+  }
+  render();
+})();
+</script>
+</body>
+</html>
