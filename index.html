@@ -1511,8 +1511,10 @@ function buildFactionBody(faction, townIndex) {
     '</strong><span>' + Math.ceil(faction.units.length / 2) +
     (state.lang === 'zh' ? ' 个兵种 · 基础 / 升级' : ' creatures · base / upgraded') + '</span></div>';
   var specialBuildings = buildSpecialBuildings(faction, townIndex);
+  var showVariantLayout = Boolean(notes && notes.variants &&
+    state.version === 'normal' && townIndex === 0);
 
-  if (notes && notes.variants) {
+  if (showVariantLayout) {
     return notes.variants.map(function (variant) {
       var label = variant.tone === 'red' ? TXT.red[language] : TXT.blue[language];
       var variantPack = quantityPack;
