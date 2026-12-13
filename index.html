@@ -1515,12 +1515,20 @@ function buildFactionBody(faction, townIndex) {
   if (notes && notes.variants) {
     return notes.variants.map(function (variant) {
       var label = variant.tone === 'red' ? TXT.red[language] : TXT.blue[language];
+      var variantPack = quantityPack;
+      if (state.version === 'normal' && townIndex === 0 &&
+          (Array.isArray(variant.boxCounts) || Array.isArray(variant.dwellingCounts))) {
+        variantPack = {
+          boxCounts: variant.boxCounts,
+          dwellingCounts: variant.dwellingCounts
+        };
+      }
       return '<section class="variant-block">' +
         '<div class="variant-title ' + variant.tone + '">' + escapeHtml(label) + '</div>' +
         '<div class="race-detail-layout">' +
           '<div class="race-main">' + summary + buildSpecialBuildings(faction, townIndex, variant) +
-            buildUnitGrid(faction, quantityPack) + buildAfterBuildings(faction, townIndex) + '</div>' +
-          buildPackSidebar(quantityPack, faction) +
+            buildUnitGrid(faction, variantPack) + buildAfterBuildings(faction, townIndex) + '</div>' +
+          buildPackSidebar(variantPack, faction) +
         '</div></section>';
     }).join('');
   }
